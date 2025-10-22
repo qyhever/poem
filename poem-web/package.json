@@ -8,8 +8,10 @@
   },
   "scripts": {
     "preinstall": "npx only-allow pnpm",
-    "dev": "vite",
+    "dev": "node scripts/setup-dev.js && vite",
     "start": "npm run dev",
+    "dev:umd": "node scripts/sync.js && vite --mode umd",
+    "sync": "node scripts/sync.js",
     "build": "vite build",
     "preview": "vite preview"
   },

@@ -18,17 +18,17 @@ export default defineConfig(({ command, mode }) => {
     },
     server: {
       port: 5174,
-      proxy: {
-        // 开发环境下，将对 poem-ui 的请求代理到 poem-ui 的开发服务器
-        '/poem-ui.umd.js': {
-          target: 'http://localhost:5173',
-          changeOrigin: true,
-        },
-        '/poem-ui.css': {
-          target: 'http://localhost:5173/dist',
-          changeOrigin: true,
-        }
-      }
+      // proxy: {
+      //   // 开发环境下，将对 poem-ui 的请求代理到 poem-ui 的开发服务器
+      //   '/poem-ui.umd.js': {
+      //     target: 'http://localhost:5173',
+      //     changeOrigin: true,
+      //   },
+      //   '/poem-ui.css': {
+      //     target: 'http://localhost:5173/dist',
+      //     changeOrigin: true,
+      //   }
+      // }
     }
   }
 })

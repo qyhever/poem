@@ -45,15 +45,52 @@ function getCurrentTenant() {
  * 生产环境：动态加载对应租户的 UMD 文件
  */
 const loadPoemUI = async () => {
-  const isDev = import.meta.env.DEV;
+  const isBuild = import.meta.env.PROD;
+  const mode = import.meta.env.MODE;
+  console.log('import.meta.env: ', import.meta.env);
   const tenant = getCurrentTenant();
   
-  if (isDev) {
-    // 开发环境：使用 npm link 方式
+  if (isBuild || mode === 'umd') {
+    // 动态加载对应租户的 UMD 文件
+    try {
+      // 加载 CSS
+      await loadStyle(`/poem-ui.css`);
+      
+      // 加载 JS
+      await loadScript(`/poem-ui.umd.js`);
+      
+      if (window.PoemUI) {
+        console.log(`加载 PoemUI (${tenant}) 成功`, window.PoemUI);
+        
+        // 检查 PoemUI 的格式并正确使用
+        if (typeof window.PoemUI === 'function') {
+          app.use(window.PoemUI);
+        } else if (window.PoemUI.install && typeof window.PoemUI.install === 'function') {
+          app.use(window.PoemUI);
+        } else if (window.PoemUI.default && typeof window.PoemUI.default === 'function') {
+          app.use(window.PoemUI.default);
+        } else if (window.PoemUI.default && typeof window.PoemUI.default.install === 'function') {
+          app.use(window.PoemUI.default);
+        } else if (typeof window.PoemUI.createPoemUI === 'function') {
+          // UMD 可能以命名导出暴露 createPoemUI
+          app.use(window.PoemUI.createPoemUI());
+        } else if (window.PoemUI.default && typeof window.PoemUI.default.createPoemUI === 'function') {
+          app.use(window.PoemUI.default.createPoemUI());
+        } else {
+          console.error('PoemUI 格式不正确，无法作为插件使用');
+        }
+      } else {
+        console.error(`加载 PoemUI (${tenant}) 失败`);
+      }
+    } catch (error) {
+      console.error(`加载 PoemUI (${tenant}) 时发生错误:`, error);
+    }
+  } else {
+    // 使用 软链接 方式引入 poem-ui
     try {
       // 动态导入 poem-ui
       const PoemUI = await import('poem-ui');
-      console.log('开发环境加载 PoemUI 成功', PoemUI);
+      console.log('import 加载 PoemUI 成功', PoemUI);
       
       // 使用默认导出
       if (PoemUI.default) {
@@ -62,38 +99,7 @@ const loadPoemUI = async () => {
         console.error('PoemUI 格式不正确，无法作为插件使用');
       }
     } catch (error) {
-      console.error('开发环境加载 PoemUI 失败:', error);
-    }
-  } else {
-    // 生产环境：动态加载对应租户的 UMD 文件
-    try {
-      // 加载 CSS
-      await loadStyle(`/${tenant}.css`);
-      
-      // 加载 JS
-      await loadScript(`/${tenant}.umd.js`);
-      
-      if (window.PoemUI) {
-        console.log(`生产环境加载 PoemUI (${tenant}) 成功`, window.PoemUI);
-        
-        // 检查 PoemUI 的格式并正确使用
-        if (typeof window.PoemUI === 'function') {
-          // 如果是函数，直接使用
-          app.use(window.PoemUI);
-        } else if (window.PoemUI.default && typeof window.PoemUI.default === 'function') {
-          // 如果有默认导出且是函数，使用默认导出
-          app.use(window.PoemUI.default);
-        } else if (window.PoemUI.install && typeof window.PoemUI.install === 'function') {
-          // 如果有 install 方法，使用整个对象
-          app.use(window.PoemUI);
-        } else {
-          console.error('PoemUI 格式不正确，无法作为插件使用');
-        }
-      } else {
-        console.error(`生产环境加载 PoemUI (${tenant}) 失败`);
-      }
-    } catch (error) {
-      console.error(`生产环境加载 PoemUI (${tenant}) 时发生错误:`, error);
+      console.error('import 加载 PoemUI 失败:', error);
     }
   }
 };

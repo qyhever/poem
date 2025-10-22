@@ -1,7 +1,7 @@
 <template>
   <div class="v-header">
     <div class="header-con">
-      <img src="@/assets/logo.png" alt="pic" width="48">
+      <img src="/imgs/vite.svg" alt="pic" width="48">
       <t-dropdown :min-column-width="88">
         <div class="user">
           <t-button variant="text">jene</t-button>

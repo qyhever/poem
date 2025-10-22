@@ -37,8 +37,6 @@ poem/
 
 ## 使用指南
 
-### 开发环境配置
-
 运行以下命令设置开发环境：
 
 ```bash
@@ -49,21 +47,22 @@ node setup-dev.js
 
 ### 开发流程
 
-1. 启动组件库开发服务器：
-
-```bash
-cd poem-ui
-npm run dev
-```
-
-2. 启动应用开发服务器：
-
+启动应用开发服务器：
+1. 软链接模式
 ```bash
 cd poem-web
 npm run dev
 ```
 
-在开发模式下，poem-web 会通过 npm link 方式直接使用 poem-ui 的源代码，任何对 poem-ui 的修改都会立即反映在 poem-web 中。
+`npm run dev` 会创建从 poem-ui 到 poem-web/node_modules/poem-ui 的软链接，使 poem-web 能够直接import poem-ui，任何对 poem-ui 的修改都会立即反映在 poem-web 中。
+
+2. umd模式
+```bash
+cd poem-web
+npm run dev:umd
+```
+
+需要预先在 poem-ui 项目中运行 `npm run build:all` 构建所有租户的组件库，确保构建产物存在。
 
 ### 多租户构建
 
@@ -78,7 +77,7 @@ npm run build:all
 
 ```bash
 cd poem-ui
-TENANT=tenant-name npm run build:tenant
+npm run build:tenant --tenant=tenant-name
 ```
 
 ### 生产环境部署

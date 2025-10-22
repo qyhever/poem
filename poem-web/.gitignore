@@ -28,3 +28,8 @@ coverage
 *.sw?
 
 *.tsbuildinfo
+
+public/imgs/*
+public/poem-ui.css
+public/poem-ui.es.js
+public/poem-ui.umd.js

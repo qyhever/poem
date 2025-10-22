@@ -4,13 +4,14 @@ export function loadScript(url) {
     console.log(`脚本(${url})已加载`)
     return
   }
-  return new Promise(resolve => {
+  return new Promise((resolve, reject) => {
     const script = document.createElement('script')
     script.type = 'text/javascript'
     script.onload = () => {
       console.log(`脚本(${url})加载完成`)
       resolve()
     }
+    script.onerror = reject
     script.src = url
     document.head.appendChild(script)
   })
@@ -22,7 +23,7 @@ export function loadStyle(url) {
     console.log(`样式(${url})已加载`)
     return
   }
-  return new Promise(resolve => {
+  return new Promise((resolve, reject) => {
     const link = document.createElement('link')
     link.rel = 'stylesheet'
     link.href = url
@@ -30,6 +31,7 @@ export function loadStyle(url) {
       console.log(`样式(${url})加载完成`)
       resolve()
     }
+    link.onerror = reject
     document.head.appendChild(link)
   })
 }

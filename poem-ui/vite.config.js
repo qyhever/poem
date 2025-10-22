@@ -42,7 +42,7 @@ console.log('构建租户:', tenants)
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   // 获取当前构建的租户，默认为 default
-  const tenant = process.env.TENANT || 'default'
+  const tenant = process.env.npm_config_tenant || 'default'
   
   return {
     plugins: [vue()],
@@ -70,8 +70,8 @@ export default defineConfig(({ mode }) => {
           ? fileURLToPath(new URL(`./src/tenants/${tenant}/index.js`, import.meta.url))
           : fileURLToPath(new URL('./src/index.js', import.meta.url)),
         name: 'PoemUI',
-        fileName: format => `${tenant}.${format}.js`,
-        cssFileName: tenant
+        fileName: format => `poem-ui.${format}.js`,
+        cssFileName: 'poem-ui'
       },
       rollupOptions: {
         // 确保外部化处理那些你不想打包进库的依赖

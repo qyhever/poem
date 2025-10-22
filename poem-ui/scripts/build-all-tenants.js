@@ -1,9 +1,15 @@
 /**
  * 构建所有租户的组件库
  */
-const { execSync } = require('child_process');
-const path = require('path');
-const fs = require('fs');
+import path from 'path';
+import fs from 'fs';
+import { execSync } from 'child_process';
+
+import { fileURLToPath } from 'url'
+
+// ESM 兼容的 __dirname/__filename
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
 
 // 获取租户列表
 function getTenants() {
@@ -37,9 +43,10 @@ function getTenants() {
 function buildTenant(tenant) {
   console.log(`\n开始构建租户: ${tenant}`);
   try {
-    execSync(`TENANT=${tenant} npm run build:tenant`, { 
+    // 通过 npm_config_tenant 环境变量传递租户名，避免 --tenant 被 Vite 误解析为未知参数
+    execSync(`npm run build:tenant --tenant=${tenant}`, {
       stdio: 'inherit',
-      env: { ...process.env, TENANT: tenant }
+      env: { ...process.env, npm_config_tenant: tenant }
     });
     console.log(`租户 ${tenant} 构建成功`);
     return true;
